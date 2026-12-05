@@ -238,7 +238,9 @@ function drawPlanks(ctx, state) {
 }
 
 function drawCart(ctx, state) {
-  const x = state.span >= BRIDGE.gapFeet ? ftToX(BRIDGE.gapFeet) - 46 : ftToX(state.span) - 46;
+  // Centred on the span's end so it never covers the last plank's strength
+  // pill (which sits at the plank's centre, left of the end).
+  const x = (state.span >= BRIDGE.gapFeet ? ftToX(BRIDGE.gapFeet) : ftToX(state.span)) - 22;
   const y = DECK_Y - 34;
   ctx.fillStyle = PALETTE.cart;
   rr(ctx, x, y, 44, 26, 5);
@@ -341,9 +343,16 @@ function drawDecision(ctx, state, input) {
     const braced = plank.strength * 2;
     text(ctx, `GUST ${gust.strength} IN ${fmtClock(toGust)} TESTS ${plank.word} (${plank.strength})`, 660, y + 30, 18, PALETTE.red, 'left', 800);
     text(ctx, braced >= gust.strength ? `brace it and it HOLDS (${braced} >= ${gust.strength})` : `even braced it CRACKS (${braced} < ${gust.strength}) — lay a stronger plank`, 660, y + 56, 14, PALETTE.muted, 'left', 600);
-    // The priced decision, as the two biggest buttons on the frame.
-    button(ctx, 1006, y + 8, 124, 68, 'REINFORCE', `+1 NAIL -> ${braced}`, PALETTE.steel, '#14202c', 20);
-    input.clickable.push({ x: 1006, y: y + 8, w: 124, h: 68, action: 'reinforce' });
+    // The priced decision, as the two biggest buttons on the frame. When the
+    // plank is already braced, the button says so instead of promising a
+    // second brace the rules refuse.
+    if (plank.reinforced) {
+      button(ctx, 1006, y + 8, 124, 68, 'BRACED', 'strength x2 already', PALETTE.steelDark, '#dfe6ee', 20);
+      input.clickable.push({ x: 1006, y: y + 8, w: 124, h: 68, action: 'reinforce' });
+    } else {
+      button(ctx, 1006, y + 8, 124, 68, 'REINFORCE', `+1 NAIL -> ${braced}`, PALETTE.steel, '#14202c', 20);
+      input.clickable.push({ x: 1006, y: y + 8, w: 124, h: 68, action: 'reinforce' });
+    }
     button(ctx, 1140, y + 8, 116, 68, 'RISK IT', 'gust decides', PALETTE.gust, '#fff', 20);
     input.clickable.push({ x: 1140, y: y + 8, w: 116, h: 68, action: 'risk' });
   } else if (!plank) {
